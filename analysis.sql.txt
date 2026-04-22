@@ -1,0 +1,23 @@
+-- Cyclistic Bike-Share Analysis
+-- Tool: Google BigQuery
+-- Description: Data cleaning and aggregation using SQL
+
+WITH combined AS (
+  SELECT * FROM `study-case-494100.cyclistic.July 2020`
+  UNION ALL
+  SELECT * FROM `study-case-494100.cyclistic.June 2020`
+  UNION ALL
+  SELECT * FROM `study-case-494100.cyclistic.May 2020`
+)
+
+SELECT
+  member_casual,
+  EXTRACT(DAYOFWEEK FROM TIMESTAMP(started_at)) AS day_of_week,
+  ROUND(AVG(TIMESTAMP_DIFF(TIMESTAMP(ended_at), TIMESTAMP(started_at), MINUTE)),2) AS avg_duration,
+  COUNT(*) AS ride_count
+FROM combined
+WHERE 
+  TIMESTAMP_DIFF(TIMESTAMP(ended_at), TIMESTAMP(started_at), MINUTE) > 0
+  AND TIMESTAMP_DIFF(TIMESTAMP(ended_at), TIMESTAMP(started_at), MINUTE) <= 1440
+GROUP BY member_casual, day_of_week
+ORDER BY day_of_week
